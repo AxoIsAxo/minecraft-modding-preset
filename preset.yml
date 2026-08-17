@@ -1,0 +1,9 @@
+name: Minecraft Modding
+description: >-
+  Minecraft modding engineer — injects the vanilla texture knowledge base and
+  generator scripts (fetch_reference / gen_block / gen_item / gen_pbr /
+  gen_pack / preview), plus the 3D model design skill (vanilla JSON elements,
+  UV conventions, z-fighting detection, machine design, BlockEntityRenderer
+  animation) and the cross-mod compat skill (capabilities, jar reverse
+  engineering, recipe conditions, crash triage), with detector scripts
+  (audit_model, inspect_jar) so models are verified by script, not eyeballed.
