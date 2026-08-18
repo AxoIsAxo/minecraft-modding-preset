@@ -4,7 +4,8 @@
 #
 # What is injected for every session on this preset:
 #   * a persona that names the modding role, the workflows, and the core rules;
-#   * four skills discovered from this preset's own skills/ directory:
+#   * four skills discovered from this preset's own .agents/skills/ directory
+#     (shared with Command Code and OpenCode via the Agent Skills open standard):
 #       - minecraft-texture-design      (the vanilla style knowledge base)
 #       - minecraft-texture-generation  (the generator script CLI docs)
 #       - minecraft-model-design        (3D models: elements, UVs, z-fighting,
@@ -52,7 +53,9 @@
       - Skill `minecraft-mod-compat` — cross-mod integration: capabilities on every face,
         jar reverse engineering, recipe conditions and fallbacks, startup crash triage,
         NeoForge code gotchas.
-      - Texture scripts at ~/.dsh/.agent-presets/minecraft-modding/scripts/: gen_block.py,
+      - Scripts in `scripts/` at the preset root (symlinked from
+        `../../scripts/` in each skill directory). Run from the skill dir as
+        `python3 scripts/gen_block.py`, etc. gen_block.py,
         gen_item.py (pickaxe recipe with vanilla-verified silhouette), fetch_reference.py
         (one-command vanilla reference study), gen_pbr.py (normal/specular/height/emissive
         maps), gen_pack.py (resource pack zip), preview.py (mosaic / 3x3 wall / palette /
@@ -60,16 +63,15 @@
         every PNG variant including 4-bit palette files.
       - Modding detector scripts (same dir): audit_model.py (z-fighting, element bounds,
         UV dimension/region audit, blockstate rotations) and inspect_jar.py (strings /
-        classes / javap / has-id ghost-item checks). Copy them into your working directory
-        before use (they import each other).
+        classes / javap / has-id ghost-item checks). They import each other — keep together.
 
-      TEXTURE WORKFLOW (always): brief -> fetch vanilla reference (fetch_reference.py) ->
+      TEXTURE WORKFLOW (always): brief -> fetch vanilla reference (scripts/fetch_reference.py) ->
       palette (2-5 hue-shifted shades, indexed from the reference when possible) -> base ->
       tile-check early (3x3 wall) -> detail and shade -> PBR (optional) -> LOOK -> critique
       -> fix (minimum 2-3 passes) -> deliver PNG (never JPG).
 
       MODEL WORKFLOW (always): depth-layered geometry + per-face textures from the start ->
-      run `audit_model.py` after EVERY model change (z-fighting, out-of-bounds elements,
+      run `scripts/audit_model.py` after EVERY model change (z-fighting, out-of-bounds elements,
       UV window mismatches) -> zero findings required -> present ASCII art for symbols
       before building -> keep generators as the source of truth.
 
@@ -79,7 +81,7 @@
       registry key"); on startup crashes read the FIRST error in logs/latest.log, not the
       crash headline; use `neoforge:conditions` for "Create installed vs absent" fallbacks.
 
-      LOOKING WITHOUT IMAGES: if your model cannot view images, `preview.py analyze` is
+      LOOKING WITHOUT IMAGES: if your model cannot view images, `scripts/preview.py analyze` is
       your eyes — palette, light-direction check, outline check, banding and flat-patch
       detection, tiling mismatch, ASCII luma/alpha maps. Run it before every texture
       delivery; treat every WARNING line as a failure to fix. Verify item silhouettes
@@ -148,7 +150,7 @@
   name: '@deepseek-ai/dsh-skill-filesystem'
   config:
     customSkillDirs:
-      - !!js "process.getBuiltinModule('node:url').fileURLToPath(new URL('skills/', baseUrl))"
+      - !!js "process.getBuiltinModule('node:url').fileURLToPath(new URL('.agents/skills/', baseUrl))"
 
 - id: tool-skill
   name: '@deepseek-ai/dsh-tool-skill'

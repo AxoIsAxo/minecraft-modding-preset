@@ -1,6 +1,7 @@
 ---
 name: minecraft-texture-design
 description: "Use when creating, editing, or critiquing Minecraft textures (blocks, items, or entities) — the vanilla style guide: what \"vanilla-like\" means, the 16x16 grid and tiling, color ramps and hue shifting, shading craft and artifacts to avoid, material language, per-family recipes, the Jappa/Compliance checklist, and technical file conventions."
+compatibility: "Scripts are in scripts/ at the preset root, symlinked from scripts/ in each skill directory. Run as scripts/<name>.py from the skill root. In DSH, scripts are also injected as tools."
 ---
 
 # Minecraft Texture Design — Vanilla Style
@@ -43,7 +44,7 @@ material honesty:
 - Texture origin is **top-left, y down** (screen space).
 - **Tiling is mandatory.** Block textures repeat seamlessly; a texture that
   shows a visible seam or repeat grid is broken. The canonical check is a 3×3
-  wall of the same block (see the generation skill's `preview.py wall`).
+  wall of the same block (see the generation skill's `scripts/preview.py wall`).
 - **No mixels**: never mix 16×16 detail with 8×8 or 32×32 detail in one
   texture. If there is no room for a detail at 16×16, drop the detail or
   redesign the texture.
@@ -63,13 +64,13 @@ noise, fewer reads as flat.
 - **Hue-shift between shades** — do not just change value (a "straight ramp"
   looks dull). Vanilla shadows often shift hue toward the warm side and gain a
   little saturation; highlights shift cool and desaturate. The bundled
-  `mcutil.ramp()` implements this: `hue_shift=6`, shadows +6% saturation,
+  `scripts/mcutil.py`'s `ramp()` implements this: `hue_shift=6`, shadows +6% saturation,
   highlights −12% saturation, value steps ≈16%.
 - **Stay muted.** Vanilla textures sit at roughly 30–60% saturation. Pure
   black and pure white are almost never used; the darkest shadow keeps hue, the
   brightest highlight is off-white.
 - **Palette budget**: index your colors first. When copying a vanilla texture,
-  extract its exact palette (see `preview.py palette`) and reuse it — vanilla
+  extract its exact palette (see `scripts/preview.py palette`) and reuse it — vanilla
   textures reuse colors across blocks, and that consistency is a huge part of
   the look.
 - **Gradients read as noise at 16×16.** Between two shades, use dithering, not
@@ -196,7 +197,7 @@ Before calling a texture done, check (from the Compliance "Jappa" checklist):
 
 1. **Brief** — texture name, family, size (16×16 default), any constraints.
 2. **Reference** — fetch the vanilla texture with one command and study it:
-   `python3 fetch_reference.py "Iron Pickaxe" --out ref.png` prints the
+   `python3 scripts/fetch_reference.py "Iron Pickaxe" --out ref.png` prints the
    palette, ASCII maps, and the exact hex grid — the whole study pack, no
    image input needed. Index the reference's colors and reuse them.
 3. **Palette** — build the ramp(s): midtone → shadow(s) → highlight(s), hue
@@ -214,7 +215,7 @@ Before calling a texture done, check (from the Compliance "Jappa" checklist):
    generation skill) if the pack targets shaders or 1.20.5+.
 8. **Look with your own eyes, critique, fix** — if your model can view images,
    render mosaic + wall + scaled previews and read them. If it cannot, run
-   `python3 preview.py analyze --file X` — the text report (palette, light
+   `python3 scripts/preview.py analyze --file X` — the text report (palette, light
    check, outline check, banding, flat patches, tiling, ASCII maps) is the
    critique substrate. Compare item silhouettes against the vanilla reference
    (alpha maps must be identical). Minimum 2–3 critique passes before

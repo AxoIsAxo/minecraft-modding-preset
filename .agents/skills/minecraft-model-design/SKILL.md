@@ -1,6 +1,7 @@
 ---
 name: minecraft-model-design
 description: "Use when designing or auditing 3D block models for Minecraft mods (vanilla JSON elements, NeoForge): z-fighting detection and fixes, the 0-16 boundary and depth layering, the per-face UV convention and crop auditing, machine design principles, BlockEntityRenderer animation, and the model-side rules for textures feeding 3D. Pair with minecraft-mod-compat and minecraft-texture-design."
+compatibility: "Scripts are in scripts/ at the preset root, symlinked from scripts/ in each skill directory. Run as scripts/<name>.py from the skill root. In DSH, scripts are also injected as tools."
 ---
 
 # Minecraft 3D Model Design (vanilla JSON elements)
@@ -13,8 +14,8 @@ cross-mod code lives in `minecraft-mod-compat`.
 
 Run the bundled detector script after every model change:
 
-    python3 audit_model.py models/block/machine.json      # one model
-    python3 audit_model.py models/block/                  # a whole folder
+    python3 scripts/audit_model.py models/block/machine.json      # one model
+    python3 scripts/audit_model.py models/block/                  # a whole folder
 
 and report **zero findings** before moving on — never eyeball this.
 
@@ -26,7 +27,7 @@ Elements that touch at a shared plane with **same-facing coplanar faces**
 z-fight (flicker). Back-to-back coplanar faces (opposite facing) are fine;
 adjacent coplanar faces (sharing only an edge) are fine.
 
-**Detector rule** (what `audit_model.py` implements): a fight exists for every
+**Detector rule** (what `scripts/audit_model.py` implements): a fight exists for every
 pair of faces with — same axis, same plane coordinate, same facing sign
 (`north/west/down` = −1, `south/east/up` = +1), and overlapping rectangles in
 the two free axes.
@@ -73,7 +74,7 @@ Re-verify with `javap -c net.minecraft.client.renderer.FaceInfo` (the
 per-direction `VertexInfo` constants) and `BlockFaceUV.getU/getV` (v0=(u1,v1),
 v1=(u1,v2), v2=(u2,v2), v3=(u2,v1)).
 
-**Crop convention** (what `audit_model.py` flags): hand-authored models map
+**Crop convention** (what `scripts/audit_model.py` flags): hand-authored models map
 each face's projection onto the texture — uv = the face's x/z extent, v =
 16−y for vertical faces.
 
@@ -109,7 +110,7 @@ reads as "stretched existing blocks". What reads as purpose-built:
   as "thick diagonal line"; a proper bolt needs a horizontal top bar, hard
   zigzag steps, and a point. **Show ASCII art to the user for approval before
   building** — they care about symmetry (mirrored margins) and reject anything
-  off by one pixel. Use the texture toolset's `preview.py ascii --mode hex`
+  off by one pixel. Use the texture toolset's `scripts/preview.py ascii --mode hex`
   to present exact pixels.
 
 ## 6. BlockEntityRenderer (BESR) animation
@@ -135,7 +136,7 @@ reads as "stretched existing blocks". What reads as purpose-built:
 ## 7. Workflow
 
 1. Author the model with depth layering and per-face textures from the start.
-2. Run `audit_model.py` after **every** change: z-fighting, out-of-bounds
+2. Run `scripts/audit_model.py` after **every** change: z-fighting, out-of-bounds
    elements, UV dimension/region mismatches. Zero findings required.
 3. For symbols/faces: present ASCII art for approval before building.
 4. Keep generators (pure-stdlib Python) as the source of truth for textures

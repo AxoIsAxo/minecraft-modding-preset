@@ -1,6 +1,7 @@
 ---
 name: minecraft-mod-compat
 description: "Use when integrating a NeoForge 1.21.1 mod with other mods (Create, FE cables) or debugging a modpack: capabilities on every face, reverse-engineering jars without source, recipe conditions and fallbacks, startup crash triage, code gotchas, and the detector-script workflow. Pair with minecraft-model-design and minecraft-texture-design."
+compatibility: "Scripts are in scripts/ at the preset root, symlinked from scripts/ in each skill directory. Run as scripts/<name>.py from the skill root. In DSH, scripts are also injected as tools."
 ---
 
 # Minecraft Mod Integration & Compatibility (NeoForge 1.21.1)
@@ -32,10 +33,10 @@ Gating `IEnergyStorage` / `IFluidHandler` to one face breaks real mods:
 
 Use the bundled helper (wraps unzip/strings/javap, pure stdlib):
 
-    python3 inspect_jar.py strings create.jar pipe       # strings in class files
-    python3 inspect_jar.py classes create.jar Pipe       # class list
-    python3 inspect_jar.py javap create.jar 'com/simibubi/create/foundation/fluid/FluidPropagator.class'
-    python3 inspect_jar.py has-id create.jar rocketnautics:fluid_hose   # ghost-item check
+    python3 scripts/inspect_jar.py strings create.jar pipe       # strings in class files
+    python3 scripts/inspect_jar.py classes create.jar Pipe       # class list
+    python3 scripts/inspect_jar.py javap create.jar 'com/simibubi/create/foundation/fluid/FluidPropagator.class'
+    python3 scripts/inspect_jar.py has-id create.jar rocketnautics:fluid_hose   # ghost-item check
 
 Manual equivalents: `unzip -l mod.jar`, `unzip -p mod.jar '*.class' | strings`,
 `javap -c -p <class>` for readable bytecode (method calls, fields, constants).
@@ -53,7 +54,7 @@ blocks → ice exactly that way).
 never registers (`rocketnautics:fluid_hose`). A recipe outputting it fails
 with "Unknown registry key". Verify registration by grepping the class
 constant pools for the id **before** writing recipes that reference it
-(`inspect_jar.py has-id`).
+(`scripts/inspect_jar.py has-id`).
 
 ## 3. Recipe conditions & fallbacks
 
@@ -101,8 +102,8 @@ constant pools for the id **before** writing recipes that reference it
 ## 6. Workflow that works
 
 - **Detector scripts instead of eyeballing**: coplanar-face detection
-  (`audit_model.py`), UV dimension/region audits (`audit_model.py`),
-  item/recipe registration checks (`inspect_jar.py has-id`). Run after every
+  (`scripts/audit_model.py`), UV dimension/region audits (`scripts/audit_model.py`),
+  item/recipe registration checks (`scripts/inspect_jar.py has-id`). Run after every
   change; report zero findings.
 - For visual/symbol changes, **present ASCII art for approval before
   building** — the user catches symmetry and pixel-level issues in ASCII
